@@ -24,7 +24,7 @@ import { FileCheck, Table2 } from 'lucide-react'
 import { BHAVIK_RIVERSIDE } from '@opensociety/shared'
 
 import { apiClient } from '../lib/api'
-import { AuthControls, CLERK_ENABLED } from '@/components/auth-controls'
+import { AuthControls, CLERK_ENABLED, RequireSignIn } from '@/components/auth-controls'
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -79,8 +79,8 @@ function AdminGate() {
   if (me.isError || !me.data) {
     return (
       <div className="max-w-md space-y-2 text-sm">
-        <h1 className="text-xl font-semibold">Sign in as the admin</h1>
-        <p className="text-muted-foreground">Use the Sign in button above with the secretary's Gmail account.</p>
+        <h1 className="text-xl font-semibold">Could not load your account</h1>
+        <p className="text-muted-foreground">The portal server did not respond. Refresh in a minute; if it keeps happening, check the API is running.</p>
       </div>
     )
   }
@@ -158,7 +158,7 @@ export function AdminLayout() {
           </header>
 
           <main className="flex-1 p-6">
-            {demo ? <Outlet /> : <AdminGate />}
+            {demo ? <Outlet /> : <RequireSignIn><AdminGate /></RequireSignIn>}
           </main>
         </div>
       </div>

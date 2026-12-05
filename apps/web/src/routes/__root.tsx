@@ -38,7 +38,14 @@ function Providers({ children }: { children: React.ReactNode }) {
   )
   if (!CLERK_PUBLISHABLE_KEY || publicPage) return tree
   return (
-    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY}>
+    <ClerkProvider
+      publishableKey={CLERK_PUBLISHABLE_KEY}
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/app"
+      signUpFallbackRedirectUrl="/app"
+      afterSignOutUrl="/sign-in"
+    >
       <AuthBridge />
       {tree}
     </ClerkProvider>

@@ -19,7 +19,10 @@ function App() {
     <div className="bg-background text-foreground min-h-screen">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
         <span className="text-lg font-bold tracking-tight">{BHAVIK_RIVERSIDE.name}</span>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <Link to="/sign-in" className="text-sm font-medium hover:underline">Sign in</Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <section className="px-6 py-14 text-center">
@@ -28,13 +31,13 @@ function App() {
           <p className="text-muted-foreground mt-4 text-lg">Maintenance payments for A and B wing, in one place.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg">
-              <Link to="/member">Sign in with Google</Link>
+              <Link to="/sign-in">Sign in</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/admin">Secretary dashboard</Link>
+              <Link to="/sign-up">Create an account</Link>
             </Button>
           </div>
-          <p className="text-muted-foreground mt-4 text-sm">New here? Sign in with your Gmail, then ask the secretary to approve you.</p>
+          <p className="text-muted-foreground mt-4 text-sm">Sign in with your Gmail. New members are approved by the secretary.</p>
         </div>
       </section>
 

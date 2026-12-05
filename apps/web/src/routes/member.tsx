@@ -1,12 +1,10 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { SignInButton, useAuth } from '@clerk/tanstack-react-start'
 import { BHAVIK_RIVERSIDE } from '@opensociety/shared'
 
 import { apiClient } from '@/lib/api'
-import { AuthControls, CLERK_ENABLED } from '@/components/auth-controls'
+import { AuthControls, CLERK_ENABLED, RequireSignIn } from '@/components/auth-controls'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 
 export const Route = createFileRoute('/member')({ component: MemberLayout })
@@ -36,24 +34,10 @@ function MemberLayout() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-4 sm:p-6">
-        {CLERK_ENABLED ? <SignedInGate><MemberGate /></SignedInGate> : <MemberGate />}
+        <RequireSignIn><MemberGate /></RequireSignIn>
       </main>
     </div>
   )
-}
-
-function SignedInGate({ children }: { children: React.ReactNode }) {
-  const { isLoaded, isSignedIn } = useAuth()
-  if (!isLoaded) return <p className="text-muted-foreground text-sm">Loading...</p>
-  if (!isSignedIn) {
-    return (
-      <Notice title="Sign in to continue">
-        <p>Use your Gmail account to sign in.</p>
-        <SignInButton mode="modal"><Button className="mt-3">Sign in with Google</Button></SignInButton>
-      </Notice>
-    )
-  }
-  return <>{children}</>
 }
 
 // Members see their pages only once the secretary approves them and links a flat.
