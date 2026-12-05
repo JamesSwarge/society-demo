@@ -4,6 +4,7 @@ import { apartments } from './apartments'
 import { users } from './users'
 import { accounts } from './ledger'
 import { billType, billStatus, paymentMethod } from './enums'
+import { paymentProofs } from './payment-proofs'
 
 // All money is stored as an integer number of paise (₹1 = 100 paise) so
 // arithmetic (GST, part-payments, dues) stays exact.
@@ -67,8 +68,12 @@ export const payments = pgTable('payments', {
   notes: text('notes'),
   paidAt: timestamp('paid_at').defaultNow().notNull(),
   recordedBy: uuid('recorded_by').references(() => users.id),
+  // Set when this payment came from verifying a member's proof; one proof can
+  // cover several bills (a lump sum for many months).
+  proofId: uuid('proof_id').references(() => paymentProofs.id),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 }, (t) => [
   index('payments_bill_id_idx').on(t.billId),
   index('payments_apartment_id_idx').on(t.apartmentId),
+  index('payments_proof_id_idx').on(t.proofId),
 ])

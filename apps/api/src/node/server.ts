@@ -9,6 +9,7 @@ const config = readNodeConfig(process.env)
 const env: Bindings = {
   DATABASE_URL: config.databaseUrl, CLERK_SECRET_KEY: config.clerkSecret,
   CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY, CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET,
+  ADMIN_EMAILS: process.env.ADMIN_EMAILS,
   WEB_ORIGINS: config.origins, UPLOADS: createUploadStore(config.uploads),
   PUSH_ENABLED: process.env.PUSH_ENABLED, EXPO_ACCESS_TOKEN: process.env.EXPO_ACCESS_TOKEN,
   BILL_REMINDER_DAYS: process.env.BILL_REMINDER_DAYS, SOCIETY_TIME_ZONE: process.env.SOCIETY_TIME_ZONE,

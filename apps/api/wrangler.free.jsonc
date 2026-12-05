@@ -1,0 +1,26 @@
+{
+  // Bhavik Riverside on the Cloudflare Workers FREE plan.
+  // Differences from wrangler.jsonc: no Queues (paid-only), push notifications off,
+  // and only the monthly billing cron.
+  // Deploy:  pnpm exec wrangler deploy -c wrangler.free.jsonc
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bhavik-riverside-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Payment-proof photos and PDFs. Create it first: wrangler r2 bucket create bhavik-riverside-uploads
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "bhavik-riverside-uploads" }],
+  // 00:00 UTC on the 1st: create that month's Rs 1,500 bill for every flat.
+  "triggers": { "crons": ["0 0 1 * *"] },
+  "vars": {
+    "PUSH_ENABLED": "false",
+    "SOCIETY_TIME_ZONE": "Asia/Kolkata",
+    // Set to your web address, e.g. https://bhavik-riverside.vercel.app (comma-separate several).
+    "WEB_ORIGINS": "",
+    // Anyone signing in with this Gmail becomes the admin automatically.
+    "ADMIN_EMAILS": "james.swarge.fe@gmail.com"
+  }
+  // Secrets (wrangler secret put <NAME> -c wrangler.free.jsonc):
+  //   DATABASE_URL, CLERK_SECRET_KEY, CLERK_PUBLISHABLE_KEY, CLERK_WEBHOOK_SECRET
+}

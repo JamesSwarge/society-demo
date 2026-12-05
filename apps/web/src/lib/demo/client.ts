@@ -39,6 +39,18 @@ export function createDemoClient(initial = createDemoData()) {
   const methods: DemoMethods = {
     ...finance,
     health: () => ({ status: 'ok' }),
+    // Bhavik Riverside payment proofs are not part of the generic sample society.
+    getMe: () => ({ id: DEMO_ADMIN, name: 'Demo admin', email: null, role: 'ADMIN' as const, status: 'APPROVED' as const, flats: [] }),
+    listProofs: () => [],
+    getProof: () => { throw new Error('Payment proofs are not available in the demo.') },
+    submitProof: () => { throw new Error('Payment proofs are not available in the demo.') },
+    verifyProof: () => { throw new Error('Payment proofs are not available in the demo.') },
+    rejectProof: () => { throw new Error('Payment proofs are not available in the demo.') },
+    getPaymentRegister: (from?: string, to?: string) => {
+      const months = finance.listBills().flatMap(b => b.periodMonth ? [b.periodMonth] : []).sort()
+      return s.buildPaymentRegister(from ?? months[0] ?? s.periodMonthOf(new Date()), to ?? months.at(-1) ?? s.periodMonthOf(new Date()), d.apartments,
+        finance.listBills().filter(b => b.status !== 'CANCELLED').map(b => ({ apartmentId: b.apartmentId, type: b.type, periodMonth: b.periodMonth, total: b.totalAmount, paid: b.paidAmount ?? 0 })))
+    },
     getSociety: () => d.society,
     updateSociety: body => Object.assign(d.society, s.updateSocietyConfigSchema.parse(body), { updatedAt: nowIso() }),
     listApartments: () => d.apartments,
