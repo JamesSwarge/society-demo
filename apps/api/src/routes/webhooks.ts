@@ -16,6 +16,13 @@ type ClerkUserEvent = {
   }
 }
 
+// Comma-separated, case-insensitive list, e.g. "secretary@gmail.com,treasurer@gmail.com".
+export function isAdminEmail(email: string | null, list: string | undefined): boolean {
+  if (!email || !list) return false
+  const wanted = email.trim().toLowerCase()
+  return list.split(',').some((entry) => entry.trim().toLowerCase() === wanted)
+}
+
 export const webhookRoutes = new Hono<AppEnv>()
 webhookRoutes.use('*', withDb)
 
@@ -46,6 +53,8 @@ webhookRoutes.post('/clerk', async (c) => {
     const email = d.email_addresses?.[0]?.email_address ?? null
     const phone = d.phone_numbers?.[0]?.phone_number ?? null
     const name = [d.first_name, d.last_name].filter(Boolean).join(' ') || email || 'Resident'
+    // Accounts listed in ADMIN_EMAILS become approved admins on sign-in; never demoted here.
+    const promote = isAdminEmail(email, c.env.ADMIN_EMAILS) ? { role: 'ADMIN' as const, status: 'APPROVED' as const } : {}
     const [existing] = await db
       .select({ id: users.id })
       .from(users)
@@ -54,10 +63,10 @@ webhookRoutes.post('/clerk', async (c) => {
     if (existing) {
       await db
         .update(users)
-        .set({ email, phone, name, updatedAt: new Date() })
+        .set({ email, phone, name, ...promote, updatedAt: new Date() })
         .where(eq(users.clerkId, d.id))
     } else {
-      await db.insert(users).values({ clerkId: d.id, email, phone, name })
+      await db.insert(users).values({ clerkId: d.id, email, phone, name, ...promote })
     }
   } else if (evt.type === 'user.deleted') {
     // Clerk identity removed -> soft-deactivate the local mirror. We keep the row

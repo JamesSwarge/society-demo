@@ -24,6 +24,9 @@ import { ledgerRoutes } from './routes/ledger'
 import { expenseRoutes } from './routes/expenses'
 import { webhookRoutes } from './routes/webhooks'
 import { pushRoutes } from './routes/push'
+import { meRoutes } from './routes/me'
+import { proofRoutes } from './routes/proofs'
+import { registerRoutes } from './routes/register'
 import { dispatchAndSchedule, requestPushDispatch } from './lib/push-dispatch'
 import { sendBillReminders } from './lib/bill-reminders'
 
@@ -61,6 +64,9 @@ app.route('/ledger', ledgerRoutes)
 app.route('/expenses', expenseRoutes)
 app.route('/webhooks', webhookRoutes)
 app.route('/push', pushRoutes)
+app.route('/me', meRoutes)
+app.route('/proofs', proofRoutes)
+app.route('/payment-register', registerRoutes)
 
 app.notFound((c) => c.json({ error: 'not found' }, 404))
 app.onError((err, c) => {

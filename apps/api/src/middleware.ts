@@ -59,6 +59,16 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   await next()
 })
 
+// Rejects signed-in users an admin has not approved yet (new Google sign-ins
+// start PENDING). Admins always pass. Use after requireAuth.
+export const requireApproved = createMiddleware<AppEnv>(async (c, next) => {
+  if (!c.get('userId')) return c.json({ error: 'authentication required' }, 401)
+  if (c.get('userRole') !== 'ADMIN' && c.get('userStatus') !== 'APPROVED') {
+    return c.json({ error: 'awaiting approval' }, 403)
+  }
+  await next()
+})
+
 // Rejects requests whose acting user is not one of `roles`.
 // 401 when unauthenticated, 403 when authenticated but under-privileged.
 export function requireRole(...roles: UserRole[]) {

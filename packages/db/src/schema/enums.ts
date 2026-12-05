@@ -63,6 +63,8 @@ export const backgroundCheckStatus = pgEnum('background_check_status', ['PENDING
 export const billType = pgEnum('bill_type', ['MONTHLY', 'ONE_TIME'])
 export const billStatus = pgEnum('bill_status', ['ISSUED', 'PARTIALLY_PAID', 'PAID', 'CANCELLED'])
 export const paymentMethod = pgEnum('payment_method', ['CASH', 'CHEQUE', 'UPI', 'BANK_TRANSFER', 'ONLINE'])
+// A member-submitted payment proof awaiting (or past) admin review.
+export const proofStatus = pgEnum('proof_status', ['PENDING', 'VERIFIED', 'REJECTED'])
 
 // Double-entry ledger (#97). FUND = corpus/sinking/reserve (equity-like for a
 // non-profit society).

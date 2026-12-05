@@ -1,3 +1,4 @@
+import { isDemoBrowser } from './demo/mode'
 import type {
   Apartment,
   ApproveUser,
@@ -65,7 +66,49 @@ import type {
   VisitorEntry,
   VisitorPreApproval,
   VisitorStatus,
+  PaymentMethod,
+  PaymentRegister,
+  ProofStatus,
+  SubmitProofInput,
+  VerifyProofInput,
 } from '@opensociety/shared'
+
+// ----- Bhavik Riverside: who am I, payment proofs, payment register -----
+
+export type Me = {
+  id: string
+  name: string
+  email: string | null
+  role: UserRole
+  status: UserStatus
+  flats: { id: string; tower: string; apartmentNo: string; floor: number | null }[]
+}
+
+export type PaymentProof = {
+  id: string
+  apartmentId: string
+  flat: string
+  tower: string
+  apartmentNo: string
+  submittedBy: string
+  submittedByName: string
+  amount: number
+  paidOn: string
+  method: PaymentMethod
+  reference: string | null
+  memberNote: string | null
+  fileKey: string | null
+  fileType: string | null
+  status: ProofStatus
+  reviewNote: string | null
+  reviewedByName: string | null
+  reviewedAt: string | null
+  createdAt: string
+}
+
+export type OpenBill = { id: string; type: 'MONTHLY' | 'ONE_TIME'; title: string; periodMonth: string | null; total: number; paid: number }
+export type ProofAllocationRow = { billId: string; amount: number; periodMonth: string | null; type: 'MONTHLY' | 'ONE_TIME' }
+export type PaymentProofDetail = PaymentProof & { allocations: ProofAllocationRow[]; openBills?: OpenBill[] }
 
 // House help with its anonymous rating summary + verification/trust (directory list).
 export type HouseHelpRow = HouseHelp & {
@@ -234,8 +277,24 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 const json = (body: unknown) => JSON.stringify(body)
 
-export const apiClient = {
+const liveApiClient = {
   health: () => api<{ status: string }>('/health'),
+
+  // Bhavik Riverside: current user, payment proofs and the payment register
+  getMe: () => api<Me>('/me'),
+  listProofs: (status?: ProofStatus) => api<PaymentProof[]>(`/proofs${status ? `?status=${status}` : ''}`),
+  getProof: (id: string) => api<PaymentProofDetail>(`/proofs/${id}`),
+  submitProof: (body: SubmitProofInput) => api<PaymentProof>('/proofs', { method: 'POST', body: json(body) }),
+  verifyProof: (id: string, body: Partial<VerifyProofInput>) =>
+    api<{ allocations: { billId: string; amount: number }[] }>(`/proofs/${id}/verify`, { method: 'POST', body: json(body) }),
+  rejectProof: (id: string, note: string) => api<PaymentProof>(`/proofs/${id}/reject`, { method: 'POST', body: json({ note }) }),
+  getPaymentRegister: (from?: string, to?: string) => {
+    const q = new URLSearchParams()
+    if (from) q.set('from', from)
+    if (to) q.set('to', to)
+    const qs = q.toString()
+    return api<PaymentRegister>(`/payment-register${qs ? `?${qs}` : ''}`)
+  },
 
   // Society
   getSociety: () => api<SocietyConfig | null>('/society'),
@@ -497,3 +556,21 @@ export const apiClient = {
     return api<GuardDutySession[]>(`/guards/duty${qs ? `?${qs}` : ''}`)
   },
 }
+
+export type ApiClient = typeof liveApiClient
+
+// Resolve the transport before any credentials, uploads or network requests.
+// Unknown demo actions fail inside the sandbox; they never fall back to live.
+export const apiClient: ApiClient = new Proxy(liveApiClient, {
+  get(target, property: keyof ApiClient) {
+    return (...args: unknown[]) => {
+      if (isDemoBrowser()) {
+        return import('./demo/client').then(({ getDemoClient }) => {
+          const client = getDemoClient()
+          return Reflect.apply(client[property], client, args)
+        })
+      }
+      return Reflect.apply(target[property], target, args)
+    }
+  },
+})

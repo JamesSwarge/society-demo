@@ -19,6 +19,8 @@ export type Bindings = {
   CLERK_SECRET_KEY?: string
   CLERK_PUBLISHABLE_KEY?: string
   CLERK_WEBHOOK_SECRET?: string
+  // Comma-separated emails that become approved admins when they sign in.
+  ADMIN_EMAILS?: string
   UPLOADS: UploadStore
   PUSH_DISPATCH?: PushDispatch
   WEB_ORIGINS?: string
