@@ -2,6 +2,8 @@
 
 **A little closer to home.**
 
+> Based on [OpenSociety](https://github.com/opencore-x/opensociety) by Ankit Sejwal and contributors, used under the MIT License (see [LICENSE](LICENSE)). This copy is independent and not affiliated with or endorsed by the OpenSociety project.
+
 OpenSociety is an ad-free, open-source app for apartment communities. Welcome guests, keep up with neighbourhood notices, track maintenance bills, and take care of everyday requests from one calm, thoughtfully designed place.
 
 Residents and gate staff use the iPhone and Android app. Community administrators manage the society from a web dashboard. Each society runs its own API and database, keeping its records separate and its deployment under its control.
